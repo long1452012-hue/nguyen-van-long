@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THCS Ngô Quyền - Duy Nghĩa Sector - Visual Edition</title>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --glass: rgba(0, 20, 40, 0.85);
+            --border-glow: 0 0 15px rgba(0, 243, 255, 0.6);
+        }
+
+        body {
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* Navigation Bar */
+        nav {
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 2px solid var(--neon-blue);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav .logo { color: var(--neon-blue); font-weight: bold; font-size: 1.2rem; text-shadow: var(--border-glow); }
+        nav a { color: white; text-decoration: none; margin-left: 25px; font-weight: bold; font-size: 0.9rem; transition: 0.3s; }
+        nav a:hover { color: var(--neon-blue); text-shadow: var(--border-glow); }
+
+        .wrapper { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* 1. NÂNG CẤP HEADER VỚI ẢNH NỀN CÔNG NGHỆ */
+        .header-system {
+            border: 2px solid var(--neon-blue);
+            /* Thêm ảnh nền Cyberpunk mờ */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+                        url('https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1200&q=80') no-repeat center/cover;
+            padding: 50px 30px;
+            text-align: center;
+            box-shadow: var(--border-glow);
+            margin-bottom: 30px;
+            clip-path: polygon(2% 0, 98% 0, 100% 50%, 98% 100%, 2% 100%, 0 50%);
+        }
+
+        .header-system h1 { margin: 0; letter-spacing: 15px; font-size: 3rem; text-transform: uppercase; }
+
+        /* Layout chính */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .panel {
+            background: var(--glass);
+            border: 1px solid var(--neon-blue);
+            padding: 25px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: 0.3s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel:hover { box-shadow: var(--border-glow); transform: translateY(-8px); }
+
+        /* 2. THÊM BIỂU TƯỢNG VÀ ẢNH CHO PANEL */
+        .panel-icon {
+            font-size: 2rem;
+            color: var(--neon-purple);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* 3. NÂNG CẤP KHU VỰC KHÁM PHÁ VỚI ẢNH CHUYỂN ĐỘNG */
+        .discovery-zone {
+            /* Nền gradient rực rỡ */
+            background: linear-gradient(135deg, rgba(10,10,20,1) 0%, rgba(188,19,254,0.15) 100%);
+            border: 2px dashed var(--neon-purple);
+            padding: 50px 30px;
+            margin: 50px 0;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(188,19,254,0.3);
+        }
+
+        .discovery-grid {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .discovery-card {
+            width: 220px;
+            padding: 25px;
+            border: 2px solid rgba(188,19,254,0.4);
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            background: rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng ảnh nền khi hover vào card khám phá */
+        .discovery-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            transition: 0.3s;
+            z-index: 1;
+        }
+
+        /* Các link ảnh nền cho card khám phá */
+        .discovery-card[onclick*="lab"]::before { background-image: url('https://images.unsplash.com/photo-1518152006812-edab29b069ac?w=400'); }
+        .discovery-card[onclick*="library"]::before { background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400'); }
+        .discovery-card[onclick*="history"]::before { background-image: url('https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=400'); }
+        .discovery-card[onclick*="sport"]::before { background-image: url('https://images.unsplash.com/photo-1541252260730-0412e8e2108e?w=400'); }
+
+        .discovery-card:hover {
+            background: var(--neon-purple);
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 0 20px var(--neon-purple);
+        }
+        .discovery-card:hover::before { opacity: 0.3; } /* Hiện ảnh rõ hơn khi hover */
+
+        .discovery-card span { position: relative; z-index: 2; text-transform: uppercase; letter-spacing: 1px;}
+
+        /* Table CSS */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid rgba(0, 243, 255, 0.3); padding: 12px; text-align: left; }
+        th { background: rgba(0, 243, 255, 0.2); color: var(--neon-blue); text-transform: uppercase;}
+
+        /* Nút truy xuất nâng cấp */
+        .btn-action {
+            width: 100%; padding: 15px; background: transparent; color: var(--neon-blue);
+            border: 2px solid var(--neon-blue); font-weight: bold; cursor: pointer;
+            text-transform: uppercase; transition: 0.3s; position: relative; overflow: hidden;
+        }
+        .btn-action::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-action:hover::after { left: 100%; }
+        .btn-action:hover { background: var(--neon-blue); color: black; box-shadow: var(--border-glow); }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg"></canvas>
+
+    <nav>
+        <div class="logo">NGO QUYEN OS [v2.0]</div>
+        <div>
+            <a href="#home">HOME</a>
+            <a href="#about">GIỚI THIỆU</a>
+            <a href="#discovery">KHÁM PHÁ</a>
+            <a href="#contact">LIÊN HỆ</a>
+        </div>
+    </nav>
+
+    <div class="wrapper">
+        <header class="header-system" id="home">
+            <h1>THCS NGÔ QUYỀN</h1>
+            <p>PHÂN KHU: DUY NGHĨA | HỆ THỐNG: TRỰC TUYẾN</p>
+        </header>
+
+        <div class="grid-container" id="about">
+            <div class="panel">
+                <span class="panel-icon">⚙️</span>
+                <h3 style="color: var(--neon-blue); margin-top: 0;">CƠ CẤU TỔ CHỨC</h3>
+                <table>
+                    <tr><th>Bộ phận</th><th>Số lượng</th></tr>
+                    <tr><td>Ban Giám Hiệu</td><td>03</td></tr>
+                    <tr><td>Giáo viên</td><td>45+</td></tr>
+                    <tr><td>Nhân viên</td><td>10</td></tr>
+                </table>
+            </div>
+
+            <div class="panel">
+                <span class="panel-icon">🏆</span>
+                <h3 style="color: var(--neon-purple); margin-top: 0;">DANH HIỆU THI ĐUA</h3>
+                <ul>
+                    <li>Chuẩn quốc gia mức độ 2</li>
+                    <li>Tập thể lao động xuất sắc</li>
+                    <li>Cờ thi đua dẫn đầu phong trào</li>
+                </ul>
+            </div>
+        </div>
+
+        <section class="discovery-zone" id="discovery">
+            <h2 style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); text-transform: uppercase;">🚀 TRẠM KHÁM PHÁ DUY NGHĨA</h2>
+            <p>Kích hoạt các module để tìm hiểu sâu hơn về Duy Nghĩa Sector</p>
+
+            <div class="discovery-grid">
+                <div class="discovery-card" onclick="explore('lab')"><span>PHÒNG THÍ NGHIỆM</span></div>
+                <div class="discovery-card" onclick="explore('library')"><span>THƯ VIỆN SỐ</span></div>
+                <div class="discovery-card" onclick="explore('history')"><span>LỊCH SỬ TRƯỜNG</span></div>
+                <div class="discovery-card" onclick="explore('sport')"><span>THỂ THAO</span></div>
+            </div>
+
+            <div id="explore-display" style="margin-top: 30px; padding: 25px; border: 1px dashed #555; min-height: 80px; background: rgba(0,0,0,0.5); border-radius: 10px; font-weight: bold; font-family: monospace;">
+                >>> Chọn một module phía trên để bắt đầu khám phá...
+            </div>
+        </section>
+
+        <div class="grid-container">
+            <div class="panel">
+                <h3 style="color: var(--neon-blue);">📊 DỮ LIỆU TƯƠNG TÁC</h3>
+                <div style="height: 120px; display: flex; align-items: flex-end; gap: 5px; border-bottom: 2px solid var(--neon-blue);" id="chart"></div>
+                <button class="btn-action" onclick="alert('Đang tải dữ liệu từ máy chủ Duy Nghĩa...')">TRUY XUẤT DỮ LIỆU</button>
+            </div>
+            <div class="panel" style="text-align: center;">
+                <h3 style="color: var(--neon-purple);">🛰️ VỊ TRÍ CHIẾN LƯỢC</h3>
+                <div style="width: 100px; height: 100px; border: 2px solid var(--neon-blue); border-radius: 50%; margin: 15px auto; position: relative;" id="radar"></div>
+                <p>📍 Xã Duy Nghĩa, Duy Xuyên, Quảng Nam</p>
+                <div style="font-family: monospace; color: var(--neon-blue);">TÍN HIỆU: 100%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hiệu ứng hạt nền (Giữ nguyên)
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        function drawBg() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00f3ff';
+            for(let i=0; i<5; i++) ctx.fillRect(Math.random()*canvas.width, Math.random()*canvas.height, 2, 2);
+            requestAnimationFrame(drawBg);
+        }
+        drawBg();
+
+        // Biểu đồ (Giữ nguyên)
+        const chart = document.getElementById('chart');
+        for(let i=0; i<30; i++) {
+            const bar = document.createElement('div');
+            bar.style.flex = "1"; bar.style.background = "#00f3ff";
+            bar.style.height = Math.random()*100 + "%";
+            bar.style.boxShadow = "0 0 5px #00f3ff";
+            chart.appendChild(bar);
+        }
+
+        // Radar (Giữ nguyên)
+        const radar = document.getElementById('radar');
+        const line = document.createElement('div');
+        line.style.position = "absolute"; line.style.width = "50%"; line.style.height = "2px";
+        line.style.background = "#00f3ff"; line.style.top = "50%"; line.style.left = "50%";
+        line.style.transformOrigin = "left"; line.style.animation = "spin 2s linear infinite";
+        radar.appendChild(line);
+        document.styleSheets[0].insertRule("@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }", 0);
+
+        // Logic Khám Phá Nâng cấp
+        function explore(type) {
+            const display = document.getElementById('explore-display');
+            const data = {
+                lab: "🧪 [MODULE PHÒNG THÍ NGHIỆM ACTIVE]: Hệ thống phòng Lab Duy Nghĩa tích hợp AI và VR cho học sinh nghiên cứu khoa học.",
+                library: "📚 [MODULE THƯ VIỆN ACTIVE]: Thư viện số hóa toàn bộ, truy cập 10,000 tài liệu trực tuyến.",
+                history: "📜 [MODULE LỊCH SỬ ACTIVE]: Trường THCS Ngô Quyền Duy Nghĩa - 30 năm hình thành và phát triển.",
+                sport: "⚽ [MODULE THỂ THAO ACTIVE]: Khu phức hợp thể thao ngoài trời Duy Nghĩa, hoạt động 24/7."
+            };
+            display.innerHTML = `>>> ERROR: DỮ LIỆU CHƯA ĐƯỢC TẢI... <br> >>> CẬP NHẬT: ${data[type]}`;
+            display.style.color = type === 'history' ? 'var(--neon-purple)' : 'var(--neon-blue)';
+
+            // Âm thanh bíp cơ học (Tăng cường)
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>
